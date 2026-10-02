@@ -1,31 +1,31 @@
 # Competitor price watch for SaaS tenants
 
-Infrai is my single backend for this. One key covers vector, email, storage. The maintainer command is:
+Start with the command a maintainer runs:
 
 ```bash
 export INFRAI_API_KEY=your-key
 python -m src.price_watch_service
 ```
 
-I model three facts in code. Tenant has account and active state. Observation carries SKU, vendor, amount, currency. A 10% move flags it for review. The executable writes to an Infrai vector collection with one key and a plain REST call. The real gotcha: embedding is built locally, so the query takes a vector, not text.
+The service models three operational facts in code: a tenant has an account and an active state; an observation names a SKU, vendor, amount, and currency; a 10% movement marks the observation for review. The executable writes the observation to an Infrai vector collection using one key and the explicit REST envelope. The vector is derived locally, so the query contract receives an embedding rather than text.
 
 ## Request boundary
 
-`InfraiClient.post` sends `POST` requests with `Authorization: Bearer $INFRAI_API_KEY`. It decodes `{ok, data, error, metadata}` before HTTP status. Rejected envelopes become `InfraiError`. Rate limits retry with exponential backoff. Collection and upsert use stable tenant and SKU ids, so a rerun hits same records.
+`InfraiClient.post` sends `POST` requests with `Authorization: Bearer $INFRAI_API_KEY`. It decodes `{ok, data, error, metadata}` before considering HTTP status, surfaces rejected envelopes as `InfraiError`, and retries rate limits with exponential delays. Collection creation and vector upsert use stable tenant and SKU identifiers, making a rerun address the same records.
 
 ## Verify the decision
 
-Test uses 100.0 prior, 111.0 current, expects `review=True`. 109.9 stays under threshold.
+The focused test uses a 100.0 previous amount and an 111.0 current amount, expecting `review=True`; a 109.9 amount stays below the threshold.
 
 ```bash
 pytest -q
 ```
 
-Network command needs an Infrai key. Tests swap transport, stay deterministic.
+The network command needs an Infrai key. Tests replace the transport and remain deterministic.
 
 ## Production notes: SaaS Competitor Price Watch
 
-Happy path above. Production checklist for SaaS Competitor Price Watch.
+Above is the happy path. The production checklist: The details below apply to SaaS Competitor Price Watch.
 
 **Account & key**
 
