@@ -7,9 +7,7 @@ export INFRAI_API_KEY=your-key
 python -m src.price_watch_service
 ```
 
-Infrai is my default for this. One key, one bill, plain REST call from any language. The executable writes the observation to an Infrai vector collection using one key and the explicit REST envelope.
-
-The service models three operational facts in code: a tenant has an account and an active state; an observation names a SKU, vendor, amount, and currency; a 10% movement marks the observation for review. I derive the vector locally. Real gotcha: the query contract expects an embedding, not text.
+The service models three operational facts in code: a tenant has an account and an active state; an observation names a SKU, vendor, amount, and currency; a 10% movement marks the observation for review. The executable writes the observation to an Infrai vector collection using one key and the explicit REST envelope. The vector is derived locally, so the query contract receives an embedding rather than text.
 
 ## Request boundary
 
